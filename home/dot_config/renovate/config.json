@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "branchConcurrentLimit": 0,
-  "dependencyDashboard": false,
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "extends": [
     "config:recommended",
     ":semanticCommitTypeAll(fix)"
@@ -14,6 +16,7 @@
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
+      "description": "Disable all regular updates: only vulnerability fixes (forced by vulnerabilityAlerts.enabled) remain",
       "enabled": false,
       "matchPackageNames": ["*"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest", "lockFileMaintenance"]

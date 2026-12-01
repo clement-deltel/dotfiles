@@ -115,6 +115,7 @@ Here is a list of apps that I am currently using, that could be interesting and 
   - [ranger](https://github.com/ranger/ranger) - vim-inspired file manager for the console. `Python`
 - **Security**
   - [age](https://github.com/FiloSottile/age) - encryption tool with small explicit keys, no config options, and UNIX-style composability. `Go`
+  - argon2
 - **System**
   - [nvtop](https://github.com/Syllo/nvtop) - GPU & Accelerator process monitoring. `C`
 - **Other**

@@ -38,46 +38,6 @@ function sep { find . -name '*.csv' -exec sed -i 's/;/,/g' {} \;; }
 # Tail with continuous monitoring of a given file with syntax highlighting
 function tailc { tail -f "$1" | batcat -l log --paging=never; }
 
-# Host Info
-
-# IP addresses
-
-# IP addresses
-function local-ip {
-  export LOCAL_IP=$(/sbin/ifconfig eth0 | awk '/inet/ { print $2 }' | sed -e s/addr://)
-  echo ${LOCAL_IP}
-}
-
-# Alternative public IP URL: ifconfig.me
-function public-ip {
-  export PUBLIC_IP=$(curl -s ipinfo.io/ip)
-  echo ${PUBLIC_IP}
-}
-
-# Full summary
-function ii {
-  RED='\e[31m'
-  NC='\e[39m'
-  echo -e "\nYou are logged on ${RED}$(hostname)"
-  echo -e "\nAdditional information:$NC"
-  uname -a
-  echo -e "\n${RED}Users logged on:$NC"
-  w -h
-  echo -e "\n${RED}Current date:$NC"
-  date
-  echo -e "\n${RED}Machine stats:$NC"
-  uptime
-  echo -e "\n${RED}Memory stats:$NC"
-  free
-  local-ip 2>&-
-  echo -e "\n${RED}Local IP Address:$NC"
-  echo "${LOCAL_IP:-"Not connected"}"
-  public-ip 2>&-
-  echo -e "\n${RED}Public IP Address:$NC"
-  echo "${PUBLIC_IP:-"Not connected"}"
-  echo
-}
-
 # Update all packages
 function up {
   sudo apt update --yes && sudo apt upgrade --yes
@@ -92,6 +52,7 @@ function up {
   rustup self update
   # Artificial Intelligence
   hermes update --yes
+  hermes plugins update --yes
 }
 
 # Clean up
@@ -188,7 +149,7 @@ function docker-image-dupes-fn() {
 function docker-image-repositories-fn() {
   {
     printf 'IMAGE ID\tREPOSITORY\tTAG\tSIZE\tCREATED\tCONTAINERS\n'
-    docker images --format '{{.ID}}\t{{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedSince}}\t{{.Containers}}' \
+    docker images --format '{{ "{{" }}.ID{{ "}}" }}\t{{ "{{" }}.Repository{{ "}}" }}\t{{ "{{" }}.Tag{{ "}}" }}\t{{ "{{" }}.Size{{ "}}" }}\t{{ "{{" }}.CreatedSince{{ "}}" }}\t{{ "{{" }}.Containers{{ "}}" }}' \
     | awk -F'\t' '
         $2 != "<none>" {
           r = $2
@@ -318,6 +279,58 @@ function kctl-get-secret-json-fn { kctl get secret "$1" -o jsonpath='{.data}'; }
 function kctl-logs-fn { kctl logs -f "$1"; }
 function kctl-port-forward-fn { kctl port-forward service/"$1" "$2":"$2"; }
 function kctl-rollout-restart-deployment-fn { kctl rollout restart deployment "$2"; }
+
+# ---------------------------------------------------------------------------- #
+#               ------- Network ------
+# ---------------------------------------------------------------------------- #
+
+# IP addresses
+function local-ip {
+  local interface="${1:-eth0}"
+  export LOCAL_IP=$(ip -4 -o addr show "$interface" | awk '{ print $4 }' | cut -d/ -f1 | head -n1)
+}
+
+function local-ipv4 {
+  local interface="${1:-eth0}"
+  LOCAL_IPV4=$(ip -4 -o addr show "$interface" | awk '{ print $4 }' | cut -d/ -f1 | head -n1)
+  echo ${LOCAL_IPV4}
+}
+
+function local-ipv6 {
+  local interface="${1:-eth0}"
+  LOCAL_IPV6=$(ip -6 -o addr show "$interface" | awk '{ print $4 }' | cut -d/ -f1 | head -n1)
+  echo ${LOCAL_IPV6}
+}
+
+# Alternative public IP URL: ifconfig.me
+function public-ip {
+  export PUBLIC_IP=$(curl -s ipinfo.io/ip)
+  echo ${PUBLIC_IP}
+}
+
+# Full summary
+function ii {
+  RED='\e[31m'
+  NC='\e[39m'
+  echo -e "\nYou are logged on ${RED}$(hostname)"
+  echo -e "\nAdditional information:$NC"
+  uname -a
+  echo -e "\n${RED}Users logged on:$NC"
+  w -h
+  echo -e "\n${RED}Current date:$NC"
+  date
+  echo -e "\n${RED}Machine stats:$NC"
+  uptime
+  echo -e "\n${RED}Memory stats:$NC"
+  free
+  local-ip 2>&-
+  echo -e "\n${RED}Local IP Address:$NC"
+  echo "${LOCAL_IP:-"Not connected"}"
+  public-ip 2>&-
+  echo -e "\n${RED}Public IP Address:$NC"
+  echo "${PUBLIC_IP:-"Not connected"}"
+  echo
+}
 
 # ---------------------------------------------------------------------------- #
 #               ------- Python ------

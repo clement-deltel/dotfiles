@@ -698,6 +698,7 @@ Here are some useful Linux system commands:
 - [no-mistakes](https://github.com/kunchenguid/no-mistakes) - git push no-mistakes. `Go`
 - [opencommit](https://github.com/di-sukharev/opencommit) - generate commit messages by an LLM in 1 sec. `JavaScript`
 - [sem](https://github.com/Ataraxy-Labs/sem) - semantic version control, entity-level diffs, blame, and impact analysis on top of git. `Rust`
+- [tuicr](https://github.com/agavra/tuicr) - code review TUI with vim keybindings. `Rust`
 - [zizmor](https://github.com/zizmorcore/zizmor) - static analysis for GitHub Actions. `Rust`
 
 ### Virtualization
